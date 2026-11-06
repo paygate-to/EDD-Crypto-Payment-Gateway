@@ -17,7 +17,7 @@ Accept Bitcoin, Ethereum, USDT, USDC, Solana, Litecoin, Monero, Zcash and more f
   - when PayGate.to lists the payout addresses, at least 90% of the payout must go to your wallets;
   - the order is priced in the coin the customer chose, as it is at that moment, and the amount received is recorded on the order.
 - Works with your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)).
-- Fees: **1.5% + blockchain fees**.
+- Fees: **1% + blockchain fees**.
 
 📘 **Step-by-step guide:** [https://paygate.to/crypto-payment-gateway-no-kyc-instant-payouts/easy-digital-downloads/](https://paygate.to/crypto-payment-gateway-no-kyc-instant-payouts/easy-digital-downloads/)
 

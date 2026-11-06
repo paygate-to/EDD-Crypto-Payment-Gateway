@@ -23,7 +23,7 @@ Let customers pay for digital downloads with crypto on PayGate.to's hosted multi
 * Signed payment confirmations, checked against the bundled PayGate.to public key.
 * Orders complete automatically; underpaid or unexpected payments are put on hold with a note.
 * Optional white-label checkout domain and free dedicated API endpoint.
-* Fees: 1.5% + blockchain fees.
+* Fees: 1% + blockchain fees.
 
 Step-by-step guide: https://paygate.to/crypto-payment-gateway-no-kyc-instant-payouts/easy-digital-downloads/
 
