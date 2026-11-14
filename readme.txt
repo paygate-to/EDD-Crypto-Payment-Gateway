@@ -3,7 +3,7 @@ Contributors: paygatedotto
 Tags: easy digital downloads, edd, crypto, bitcoin, payment gateway
 Requires at least: 6.2
 Tested up to: 7.1.3
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -17,7 +17,7 @@ Let customers pay for digital downloads with crypto on PayGate.to's hosted multi
 = Features =
 
 * The only crypto payment gateway with instant payouts for Solana, Monero, Zcash and Bitcoin.
-* Bitcoin, Ethereum, USDT, USDC (EVM networks, Tron, Solana), Litecoin, Bitcoin Cash, Dogecoin, Monero, Zcash, TON.
+* Bitcoin, Ethereum, USDT, USDC (EVM networks, Tron, Solana), Litecoin, Bitcoin Cash, Dogecoin, Monero, Zcash, TON, XRP.
 * No sign up, no API keys, no KYC.
 * Optional: the customer pays the blockchain fee; underpayment tolerance.
 * Signed payment confirmations, checked against the bundled PayGate.to public key.
@@ -58,6 +58,9 @@ The payment may still be confirming on the blockchain. Otherwise open the order 
 3. Order notes of a paid crypto order.
 
 == Changelog ==
+
+= 1.0.1 =
+* Added: native XRP on the XRP Ledger. Enter your XRP wallet as r…, r…?dt=TAG with a destination tag, or an X-address.
 
 = 1.0.0 =
 * First release.

@@ -3,7 +3,7 @@
  * Plugin Name: PayGate.to Crypto Payments for Easy Digital Downloads
  * Plugin URI: https://paygate.to/crypto-payment-gateway-no-kyc-instant-payouts/easy-digital-downloads/
  * Description: Accept Bitcoin, Ethereum, USDT, USDC, Solana, Monero, Zcash and more in Easy Digital Downloads with instant payouts to your own wallets. No KYC.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.2
  * Tested up to: 7.1.3
  * Requires PHP: 7.4
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PayGate_EDD_Crypto {
 
     const ID      = 'paygate_crypto';
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
     const NAME    = 'PayGate.to Crypto Payments for Easy Digital Downloads';
 
     /** Network => label; the keys are the networks of PayGate.to's hosted multi-coin page. */
@@ -39,6 +39,7 @@ final class PayGate_EDD_Crypto {
         'xmr'         => 'Monero wallet',
         'zec'         => 'Zcash wallet',
         'ton'         => 'TON wallet',
+        'xrp'         => 'XRP Ledger wallet: r…, r…?dt=TAG with a destination tag, or an X-address',
     );
 
     public static function boot() {
@@ -554,7 +555,7 @@ final class PayGate_EDD_Crypto {
         $ours = array();
         foreach ( $wallets as $wallet ) {
             if ( '' !== trim( (string) $wallet ) ) {
-                $ours[] = strtolower( trim( (string) $wallet ) );
+                $ours[] = strtolower( self::xrp_payout_form( $wallet ) );
             }
         }
         $share = 0.0;
@@ -565,6 +566,70 @@ final class PayGate_EDD_Crypto {
         }
 
         return $share >= 0.9;
+    }
+
+    /**
+     * PayGate.to reports an XRP payout in address_out as "r…?dt=TAG" ("r…" without a tag), also
+     * when the wallet was given as an X-address. Turns a mainnet X-address into that form; any
+     * other value is returned trimmed and unchanged.
+     */
+    private static function xrp_payout_form( $address ) {
+        $address = trim( (string) $address );
+        if ( strlen( $address ) < 40 || strlen( $address ) > 50 || 'X' !== $address[0] ) {
+            return $address;
+        }
+        $bytes = self::xrp_base58( $address, false );
+        if ( null === $bytes || 35 !== strlen( $bytes ) ) {
+            return $address;
+        }
+        $payload = substr( $bytes, 0, 31 );
+        if ( ! hash_equals( substr( hash( 'sha256', hash( 'sha256', $payload, true ), true ), 0, 4 ), substr( $bytes, 31 ) ) || "\x05\x44" !== substr( $payload, 0, 2 ) ) {
+            return $address;
+        }
+        $flag = ord( $payload[22] );
+        $tag  = substr( $payload, 23, 8 );
+        if ( 0 === $flag && str_repeat( "\0", 8 ) === $tag ) {
+            $suffix = '';
+        } elseif ( 1 === $flag && str_repeat( "\0", 4 ) === substr( $tag, 4 ) ) {
+            $unpacked = unpack( 'V', substr( $tag, 0, 4 ) );
+            $suffix   = '?dt=' . $unpacked[1];
+        } else {
+            return $address;
+        }
+        $versioned = "\0" . substr( $payload, 2, 20 );
+
+        return self::xrp_base58( $versioned . substr( hash( 'sha256', hash( 'sha256', $versioned, true ), true ), 0, 4 ), true ) . $suffix;
+    }
+
+    /** XRP Ledger base58: encode bytes ($encode true) or decode text (null if invalid). */
+    private static function xrp_base58( $value, $encode ) {
+        $alphabet = 'rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz';
+        $digits   = array();
+        $length   = strlen( $value );
+        $from     = $encode ? 256 : 58;
+        $to       = $encode ? 58 : 256;
+        for ( $i = 0; $i < $length; $i++ ) {
+            $carry = $encode ? ord( $value[ $i ] ) : strpos( $alphabet, $value[ $i ] );
+            if ( false === $carry ) {
+                return null;
+            }
+            foreach ( $digits as $j => $digit ) {
+                $carry       += $digit * $from;
+                $digits[ $j ] = $carry % $to;
+                $carry        = intdiv( $carry, $to );
+            }
+            while ( $carry > 0 ) {
+                $digits[] = $carry % $to;
+                $carry    = intdiv( $carry, $to );
+            }
+        }
+        $zeros = strspn( $value, $encode ? "\0" : $alphabet[0] );
+        $out   = str_repeat( $encode ? $alphabet[0] : "\0", $zeros );
+        for ( $i = count( $digits ) - 1; $i >= 0; $i-- ) {
+            $out .= $encode ? $alphabet[ $digits[ $i ] ] : chr( $digits[ $i ] );
+        }
+
+        return $out;
     }
 
     /** Checks the request; returns [order, params] or answers and exits. */
