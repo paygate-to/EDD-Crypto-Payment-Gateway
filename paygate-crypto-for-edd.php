@@ -3,9 +3,8 @@
  * Plugin Name: PayGate.to Crypto Payments for Easy Digital Downloads
  * Plugin URI: https://paygate.to/crypto-payment-gateway-no-kyc-instant-payouts/easy-digital-downloads/
  * Description: Accept Bitcoin, Ethereum, USDT, USDC, Solana, Monero, Zcash and more in Easy Digital Downloads with instant payouts to your own wallets. No KYC.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Requires at least: 6.2
- * Tested up to: 7.1.3
  * Requires PHP: 7.4
  * Author: PayGate.to
  * Author URI: https://paygate.to/
@@ -24,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PayGate_EDD_Crypto {
 
     const ID      = 'paygate_crypto';
-    const VERSION = '1.0.1';
+    const VERSION = '1.0.2';
     const NAME    = 'PayGate.to Crypto Payments for Easy Digital Downloads';
 
     /** Network => label; the keys are the networks of PayGate.to's hosted multi-coin page. */
@@ -709,11 +708,14 @@ final class PayGate_EDD_Crypto {
     private static function lock( $order_id ) {
         global $wpdb;
 
+        // A MySQL named lock: it must reach the database every time, so it cannot be cached.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         return 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 20)', self::lock_name( $order_id ) ) );
     }
 
     public static function unlock( $order_id ) {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name( $order_id ) ) );
     }
 
