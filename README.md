@@ -16,7 +16,7 @@ Accept Bitcoin, Ethereum, USDT, USDC, Solana, Litecoin, Monero, Zcash and more f
   - only confirmed payments are credited, and repeated or simultaneous confirmations are recorded once;
   - when PayGate.to lists the payout addresses, at least 90% of the payout must go to your wallets;
   - the order is priced in the coin the customer chose, as it is at that moment, and the amount received is recorded on the order.
-- Works with your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)).
+- Requires your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)). The shared api.paygate.to and checkout.paygate.to no longer accept store payments.
 - Fees: **1% + blockchain fees**.
 
 📘 **Step-by-step guide:** [https://paygate.to/crypto-payment-gateway-no-kyc-instant-payouts/easy-digital-downloads/](https://paygate.to/crypto-payment-gateway-no-kyc-instant-payouts/easy-digital-downloads/)
@@ -54,8 +54,9 @@ Accept Bitcoin, Ethereum, USDT, USDC, Solana, Litecoin, Monero, Zcash and more f
    | Network wallets | Your wallet for each network you accept. Leave a network empty to not accept it. |
    | The customer pays the network fee | Tick to add the estimated blockchain fee to the amount the customer sends. |
    | Underpayment tolerance | Payments within this margin complete the order. Default 2%. |
-   | Dedicated API endpoint | Optional: your free endpoint, e.g. `api-yourshop-1a2b3c.paygate.to` |
-   | Checkout domain, colour, logo URL | Optional white-label settings for the hosted page |
+   | Dedicated API endpoint | Required: your free endpoint, e.g. `api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to`, or your own API domain |
+   | Checkout domain | Required: your own checkout domain, e.g. `checkout.yourdomain.com` |
+   | Colour, logo URL | Optional white-label settings for the hosted page |
 
    Click **Save Changes**.
 6. **Test with an order.** At checkout the customer chooses **Crypto (Bitcoin, USDT, Solana…)**, clicks **Purchase** and picks a coin on the hosted page. When the payment is confirmed on the blockchain, the crypto is forwarded to your wallet and the order is marked **Completed**.
